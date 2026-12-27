@@ -1,4 +1,4 @@
-name: Patched LiveContainer + SideStore (SideSign PR 15)
+name: Patched LiveContainer + SideStore (SideSign PR 13 full)
 
 on:
   workflow_dispatch:
@@ -30,11 +30,11 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Patch SideSign to PR 15 head (fixes -20970)
+      - name: Patch SideSign to PR 13 head (full headers, fixes -20970/-29004)
         working-directory: sidestore-src/Dependencies/SideSign
         run: |
-          git fetch https://github.com/yololippy/SideSign.git fix/grandslam-app-headers
-          git checkout 963bb456041407535948aed989185cce8c129073
+          git fetch https://github.com/olivame/SideSign.git fix/grandslam-20970-xcode-headers
+          git checkout 8f2154754f7b8f3d86ece34a1afb14be4ca63c62
           git log -1 --oneline
 
       - name: Build patched SideStore.ipa
