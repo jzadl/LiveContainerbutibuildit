@@ -1,0 +1,31 @@
+name: Retry patched build if queue-cancelled
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run latest patched build if it was cancelled in queue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          run=$(gh api "repos/${{ github.repository }}/actions/workflows/patched-lc-sidestore.yml/runs?per_page=1" --jq '.workflow_runs[0]')
+          id=$(echo "$run" | jq -r '.id')
+          status=$(echo "$run" | jq -r '.status')
+          conclusion=$(echo "$run" | jq -r '.conclusion')
+          attempt=$(echo "$run" | jq -r '.run_attempt')
+          echo "latest run $id status=$status conclusion=$conclusion attempt=$attempt"
+          if [ "$status" = "completed" ] && [ "$conclusion" != "success" ] && [ "$attempt" -lt 10 ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/runs/$id/rerun"
+            echo "re-run requested"
+          else
+            echo "nothing to retry"
+          fi
