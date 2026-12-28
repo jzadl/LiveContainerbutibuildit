@@ -73,8 +73,10 @@ jobs:
       - name: Combine with patched SideStore (instead of nightly download)
         run: |
           sed -i '' 's|wget https://github.com/LiveContainer/SideStore/releases/download/nightly/SideStore.ipa|cp ../sidestore-src/SideStore.ipa .|' .github/build_github.sh
+          sed -i '' 's|wget https://github.com/LiveContainer/dylibify/releases/download/1.0/dylibify|git clone --depth 1 https://github.com/LiveContainer/dylibify /tmp/dylibify-src \&\& clang /tmp/dylibify-src/main.m -framework Foundation -fobjc-arc -o dylibify|' .github/build_github.sh
           grep -n "SideStore.ipa" .github/build_github.sh
           sh .github/build_github.sh
+          unzip -l "LiveContainer+SideStore.ipa" | grep -E "SideStoreApp.framework/SideStore$"
           ls -la *.ipa
           shasum -a 256 "LiveContainer+SideStore.ipa" | tee LiveContainer+SideStore.ipa.sha256
 
