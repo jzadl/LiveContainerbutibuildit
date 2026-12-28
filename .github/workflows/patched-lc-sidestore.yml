@@ -43,7 +43,12 @@ jobs:
           CHANNEL: nightly
           RELEASE_NAME: Nightly
         run: |
-          brew install ldid xcbeautify
+          brew install ldid || brew install --build-from-source ldid
+          curl -L -o /tmp/xcbeautify.zip https://github.com/cpisciotta/xcbeautify/releases/download/2.30.1/xcbeautify-2.30.1-x86_64-apple-macosx.zip
+          unzip -o /tmp/xcbeautify.zip -d /tmp/xcbeautify-bin
+          sudo cp /tmp/xcbeautify-bin/xcbeautify /usr/local/bin/xcbeautify
+          xcbeautify --version
+          ldid 2>&1 | head -1 || true
           BUILD_NUM="${{ github.run_number }}"
           MARKETING_VERSION=$(python3 scripts/ci/workflow.py get-marketing-version)
           SHORT_COMMIT=$(python3 scripts/ci/workflow.py commit-id)
